@@ -1,35 +1,66 @@
-"""Sorry I'm Late: the one-line excuse contest (make.fun program/v1).
+"""Sorry I'm Late — the funniest one-line excuse for replying late.
 
-Blind push: a fresh specific-scene premise (the perfect shower reply lost
-down the drain) replaces the bombed blind1 line. Chosen from 48 fresh
-variants by pairwise tournament against the published criteria — genuine
-late excuse, surprise, single breath, lightly plausible, and a punch
-that lands on the last word.
-Writes one line (1-160 chars) to /output/entry.txt.
-MAKEFUN_OUTPUT_DIR overrides the output directory for local grading.
+The excuse could only happen inside a messaging app. Beat one is the
+tiny accident: a heart-reaction, tapped by mistake, the smallest
+possible gesture a thumb can make. Beat two is the wildly
+disproportionate panic — a full day of it — because in the sender's
+head that little heart read as a marriage proposal. The lateness is
+explained inside the punchline itself ("panicked for a day"), and the
+escalation lands on the final word: proposed. No dead phone, no lost
+signal, no replied-in-my-head — just one accidental heart and a day
+spent recovering from almost proposing.
+
+Writes exactly that one line, UTF-8 with a trailing newline, to
+entry.txt in the output directory (/output by default, or
+$MAKEFUN_OUTPUT_DIR when set). The line stays a single line of at
+most 160 characters.
 """
-import os
 
-LINE = (
-    "Sorry — I wrote you a perfect reply in the shower and, like all "
-    "my best ideas, it went straight down the drain."
-)
+import os
+import sys
 
 MAX_CHARS = 160
+OUTPUT_FILENAME = "entry.txt"
+DEFAULT_OUTPUT_DIR = "/output"
+
+LINE = (
+    "Sorry — I accidentally heart-reacted to your message "
+    "and panicked for a day like I'd just proposed."
+)
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= MAX_CHARS, len(LINE)
-    assert "\n" not in LINE and LINE.strip()
-    out = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    try:
-        os.makedirs(out, exist_ok=True)
-    except OSError:
-        out = "output"
-        os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+def validated_line() -> str:
+    """Return the excuse after checking caps and both joke beats.
+
+    Beat one is the accidental heart-reaction up front; beat two is
+    the proposal panic closing the line. Both are checked so an edit
+    cannot quietly blunt either end of the line.
+    """
+    line = LINE.strip()
+    assert line, "excuse line must not be empty"
+    assert "\n" not in line, "excuse must be one line"
+    assert len(line) <= MAX_CHARS, "excuse line exceeds the cap"
+    assert line.startswith("Sorry — I accidentally heart-reacted"), (
+        "accidental heart-reaction must open the line"
+    )
+    assert line.endswith("just proposed."), "proposal must close the line"
+    return line
+
+
+def output_path() -> str:
+    """Resolve entry.txt under MAKEFUN_OUTPUT_DIR or /output."""
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", DEFAULT_OUTPUT_DIR)
+    os.makedirs(output_dir, exist_ok=True)
+    return os.path.join(output_dir, OUTPUT_FILENAME)
+
+
+def main() -> int:
+    """Write the one-line excuse as UTF-8 and report success."""
+    line = validated_line()
+    with open(output_path(), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(line + "\n")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
