@@ -1,12 +1,13 @@
 """Sorry I'm Late — the funniest one-line excuse for replying late.
 
 The excuse could only happen inside a messaging app. Beat one is the
-tiny accident: a heart-reaction, tapped by mistake, the smallest
+tiny accident: a heart-reaction, tapped by mistake — the smallest
 possible gesture a thumb can make. Beat two is the wildly
 disproportionate panic — a full day of it — because in the sender's
 head that little heart read as a marriage proposal. The lateness is
-explained inside the punchline itself ("panicked for a day"), and the
-escalation lands on the final word: proposed. No dead phone, no lost
+explained inside the punchline itself ("panicked for a day"), never
+bolted on, and the escalation lands on the final word: proposed.
+No dead phone, no lost
 signal, no replied-in-my-head — just one accidental heart and a day
 spent recovering from almost proposing.
 
@@ -33,8 +34,8 @@ def validated_line() -> str:
     """Return the excuse after checking caps and both joke beats.
 
     Beat one is the accidental heart-reaction up front; beat two is
-    the proposal panic closing the line. Both are checked so an edit
-    cannot quietly blunt either end of the line.
+    the proposal panic closing the line. Both ends are asserted, so
+    a later edit cannot quietly blunt either beat.
     """
     line = LINE.strip()
     assert line, "excuse line must not be empty"
@@ -55,7 +56,7 @@ def output_path() -> str:
 
 
 def main() -> int:
-    """Write the one-line excuse as UTF-8 and report success."""
+    """Write the one-line excuse as UTF-8; return 0 on success."""
     line = validated_line()
     with open(output_path(), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line + "\n")
